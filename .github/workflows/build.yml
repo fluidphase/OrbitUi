@@ -15,7 +15,13 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: gradle -p orbitwatch assembleDebug --no-daemon
+      - name: Build APK (up to 3 tries)
+        run: |
+          for i in 1 2 3; do
+            gradle -p orbitwatch assembleDebug --no-daemon --refresh-dependencies && exit 0
+            echo "Try $i failed, waiting before retrying"; sleep 45
+          done
+          exit 1
       - run: cp orbitwatch/app/build/outputs/apk/debug/app-debug.apk OrbitUI.apk
       - uses: softprops/action-gh-release@v2
         with:
